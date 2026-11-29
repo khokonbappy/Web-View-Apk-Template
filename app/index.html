@@ -1,55 +1,2978 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bare Web Template</title>
-    <script>
-      // Apply the saved theme before first paint, so there is no flash.
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>কৃষি বন্ধু AI: স্মার্ট কৃষি ও পানের বরজ সহায়িকা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            teal: {
+              950: '#042f2e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+      background-color: #F4F7F5;
+      color: #111827;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* R-39: Pointer cursor on enabled interactive controls, not-allowed on disabled */
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled),
+    input[type="radio"]:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [role="tab"]:not([aria-disabled="true"]),
+    [role="switch"]:not([aria-disabled="true"]) {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    /* R-32: High-contrast visible keyboard focus ring */
+    :focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideUp 0.22s ease-out both;
+    }
+
+    @keyframes soundBar {
+      0%, 100% {
+        transform: scaleY(0.45);
+      }
+      50% {
+        transform: scaleY(1);
+      }
+    }
+
+    .sound-bar-1 {
+      animation: soundBar 0.7s ease-in-out infinite;
+    }
+    .sound-bar-2 {
+      animation: soundBar 0.7s ease-in-out 0.18s infinite;
+    }
+    .sound-bar-3 {
+      animation: soundBar 0.7s ease-in-out 0.36s infinite;
+    }
+
+    /* Hide scrollbar cleanly on horizontal chip strip while keeping touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-[#F4F7F5]">
+  <div id="root"></div>
+
+  <!-- Firebase Compat SDK (used automatically when MY_FIREBASE_CONFIG is filled) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script type="text/babel">
+    // =========================================================================
+    // 0. INTERNAL CONFIGURATION (DO NOT EXPOSE KEYS IN UI OR LOGS)
+    // =========================================================================
+    const GEMINI_API_KEY = "AQ.Ab8RN6LWDvfPtyu04Wb1gUnxJ4H7VKZF5etz89307YhMQWJ6oQ";
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDFPizEfO5mtmMxc_jzHQokJRSNnSzbWyk",
+      authDomain: "krribondu.firebaseapp.com",
+      projectId: "krribondu",
+      storageBucket: "krribondu.firebasestorage.app",
+      messagingSenderId: "669450968611",
+      appId: "1:669450968611:web:a45ca5acff02b480545b96",
+      measurementId: "G-VDJ2V5HRD7"
+    };
+
+    function hasValidFirebaseConfig() {
+      return Boolean(
+        MY_FIREBASE_CONFIG &&
+        String(MY_FIREBASE_CONFIG.apiKey || "").trim() &&
+        String(MY_FIREBASE_CONFIG.projectId || "").trim()
+      );
+    }
+
+    const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+    // =========================================================================
+    // 1. CONSTANTS AND BENGALI HELPERS
+    // =========================================================================
+
+    const STORAGE_KEYS = {
+      FARMER_NAME: 'kb_farmer_name',
+      FARMER_AREA: 'kb_farmer_area',
+      WEATHER_LOC: 'kb_saved_weather_location_v1',
+      TEMP_CHAT: 'kb_temp_chat_messages_v1',
+      AI_CHAT: 'kb_ai_chat_history_v1',
+    };
+
+    const AI_CHAT_SYSTEM_INSTRUCTION = `You are an expert Bangladeshi agricultural scientist (BARI, BRRI, DAE guidelines) specializing in Betel Leaf (পানের বরজ) and general crops.
+STRICT RULES:
+- Respond ONLY in simple, natural Bengali (সহজ বাংলা).
+- NO greetings, NO intro filler (never say "ধন্যবাদ আপনার প্রশ্নের জন্য", "আপনার প্রশ্নটি খুবই গুরুত্বপূর্ণ", "আসসালামু আলাইকুম", or background lectures). Jump straight to the exact answer on the very first line.
+- Answer ONLY the exact question asked in 2 to 4 short, direct bullet points (•) or brief sentences, using exact generic names and dose per liter of water where relevant. Do not add unrequested topics.`;
+
+    const AI_CHAT_STARTERS = [
+      'পানের বরজে পাতা বড় ও সতেজ করতে কী অনুখাদ্য দেব?',
+      'নতুন পানের লতা রোপণের আগে মাটি শোধনের নিয়ম কী?',
+      'কীটনাশক ও ভিটামিন স্প্রে করার মাঝে কতদিন বিরতি রাখা উচিত?',
+      'বর্ষাকালে পানের বরজের নালা ও ছাউনি কীভাবে সামলাব?',
+    ];
+
+    const BETEL_SYSTEM_INSTRUCTION = `You are an expert Bangladeshi agricultural scientist specializing in Betel Leaf (পান চাষ ও পানের বরজ) following BARI and DAE guidelines.
+STRICT RULES:
+- Respond ONLY in simple, direct Bengali (সহজ বাংলা).
+- NO greetings, NO intro filler, NO background lectures. Start immediately with the first point.
+- Give ONLY these crisp, concise bullet points (no markdown asterisks **):
+• রোগ/পোকা: Exact disease or pest name in 1 short line.
+• পরিচর্যা ও জৈব উপায়: 1 short practical cultural/organic action for the বরজ.
+• প্রতিকার ও মাত্রা: Exact generic chemical/micronutrient name (e.g., Mancozeb, Copper Oxychloride, Zinc, Boron, Seaweed extract) + exact dose per liter of water.
+• স্প্রে সময় ও বিরতি: Best spray timing (late afternoon / বিকেলে when dry; avoid spraying if rain >50% or raining) + exact Pre-Harvest Interval (কতদিন পর পান তোলা যাবে) and days gap between pesticide & micronutrient.`;
+
+    const GENERAL_CROP_SYSTEM_INSTRUCTION = `You are an experienced Bangladeshi Agriculture Officer (কৃষি কর্মকর্তা) following BARI, BRRI, and DAE guidelines.
+STRICT RULES:
+- Respond ONLY in simple, direct Bengali (সহজ বাংলা).
+- NO greetings, NO intro filler, NO background lectures. Start immediately with the first point.
+- Give ONLY these crisp, concise bullet points (no markdown asterisks **):
+• রোগ/পোকা: Exact disease, pest, or deficiency name in 1 short line.
+• পরিচর্যা ও জৈব উপায়: 1 short practical field/organic action.
+• প্রতিকার ও মাত্রা: Exact generic fungicide/insecticide/nutrient name + exact dose per liter of water.
+• স্প্রে সময় ও বিরতি: Best spray timing (late afternoon / বিকেলে when dry; avoid spraying if rain >50% or raining) + how many days to wait before harvest (PHI).`;
+
+    const BETEL_CHIPS = [
+      'পাতা পচা ও কালো দাগ',
+      'লতা বা গোড়া পচা',
+      'লাল মাকড় ও পোকা',
+      'পাতা বড় ও সতেজ করার উপায়',
+    ];
+
+    const CROP_CATEGORIES = [
+      { id: 'rice', label: 'ধান', chips: ['ব্লাস্ট রোগ ও পাতা পোড়া', 'মাজরা পোকা ও পাতা মোড়ানো', 'কারেন্ট পোকা (বাদামি গাছফড়িং)'] },
+      { id: 'veg', label: 'আলু ও সবজি', chips: ['লেট ব্লাইট (মড়ক রোগ)', 'জাব পোকা ও সাদা মাছি', 'ফল ও ডগা ছিদ্রকারী পোকা'] },
+      { id: 'spice', label: 'মরিচ ও মসলা', chips: ['পাতা কোঁকড়ানো রোগ', 'ডগা ও ফল পচা (অ্যানথ্রাকনোজ)', 'থ্রিপস ও মাকড় আক্রমণ'] },
+      { id: 'fruit', label: 'আম ও ফলমূল', chips: ['মুকুলে ছত্রাক ও হপার পোকা', 'ফল ছিদ্রকারী পোকা ও মাছি', 'পাতা ও ফলের কালো দাগ'] },
+      { id: 'other', label: 'অন্যান্য', chips: ['পাতা হলুদ হয়ে যাওয়া', 'শিকড় ও গোড়া পচা', 'ফলন ও বৃদ্ধি বাড়ানোর উপায়'] },
+    ];
+
+    const BENGALI_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBnDigits(input) {
+      return String(input).replace(/\d/g, (d) => BENGALI_DIGITS[Number(d)]);
+    }
+
+    function formatBnTime(timestampMs) {
       try {
-        var saved = localStorage.getItem("theme");
-        var dark = saved
-          ? saved === "dark"
-          : matchMedia("(prefers-color-scheme: dark)").matches;
-        if (dark) document.documentElement.classList.add("dark");
-      } catch (e) {}
-    </script>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <header class="bar">
-      <span class="brand">Bare Template</span>
-      <button
-        id="theme-toggle"
-        class="icon-btn"
-        type="button"
-        aria-label="Switch to dark mode"
-        aria-pressed="false"
-      >
-        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-        </svg>
-        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path
-            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-          />
-        </svg>
-      </button>
-    </header>
+        return new Date(timestampMs).toLocaleTimeString('bn-BD', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        });
+      } catch {
+        return 'এইমাত্র';
+      }
+    }
 
-    <main>
-      <section class="card">
-        <h1>Hello</h1>
-        <p class="muted">
-          Everything is local: <code>index.html</code>, <code>style.css</code>,
-          <code>script.js</code>. No CDN, no icons to download (inline SVG only).
-        </p>
-        <button id="btn" class="btn" type="button">Click me</button>
-        <p id="out" class="muted" role="status"></p>
-      </section>
-    </main>
+    function formatRemainingHoursBn(expiresAtMs) {
+      const diffMs = Math.max(0, expiresAtMs - Date.now());
+      const totalMins = Math.ceil(diffMs / 60000);
+      if (totalMins <= 60) {
+        return `${toBnDigits(Math.max(1, totalMins))} মিনিট বাকি`;
+      }
+      const hrs = Math.ceil(diffMs / 3600000);
+      return `${toBnDigits(hrs)} ঘণ্টা বাকি`;
+    }
 
-    <script src="./script.js"></script>
-  </body>
+    /**
+     * Parses concise bullet/labeled or numbered Bengali AI diagnosis output into mini-cards.
+     */
+    function parseAdviceSections(rawText) {
+      const text = String(rawText || '').replace(/\*\*/g, '').trim();
+      if (!text) return [];
+      const lines = text.split('\n');
+      const sections = [];
+      const numberedRegex = /^\s*([১-৫1-5])[.)]\s+(.+)$/;
+      const labeledRegex = /^\s*(?:[•\-*]\s*)?(রোগ\/পোকা|পরিচর্যা ও জৈব উপায়|প্রতিকার ও মাত্রা|স্প্রে সময় ও বিরতি)\s*[:：]\s*(.*)$/;
+
+      let current = null;
+      for (const line of lines) {
+        const labelMatch = line.match(labeledRegex);
+        if (labelMatch) {
+          if (current) {
+            sections.push({ ...current, body: current.lines.join('\n').trim() });
+          }
+          current = {
+            num: '',
+            title: labelMatch[1].trim(),
+            lines: labelMatch[2] ? [labelMatch[2].trim()] : [],
+          };
+          continue;
+        }
+
+        const numMatch = line.match(numberedRegex);
+        if (numMatch) {
+          if (current) {
+            sections.push({ ...current, body: current.lines.join('\n').trim() });
+          }
+          current = {
+            num: numMatch[1],
+            title: numMatch[2].trim(),
+            lines: [],
+          };
+        } else if (current) {
+          current.lines.push(line);
+        } else if (line.trim()) {
+          current = { num: '', title: 'পরামর্শ', lines: [line] };
+        }
+      }
+      if (current) {
+        sections.push({ ...current, body: current.lines.join('\n').trim() });
+      }
+      return sections.length > 0 ? sections : [{ num: '', title: 'পরামর্শ', body: text }];
+    }
+
+    // =========================================================================
+    // 2. LUCIDE ICON WRAPPER (CDN UMD + SAFE FALLBACK)
+    // =========================================================================
+
+    function Icon({ name, className = 'w-5 h-5', strokeWidth = 2 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        el.innerHTML = '';
+
+        const lucideLib = window.lucide;
+        if (lucideLib && lucideLib.icons && lucideLib.icons[name] && typeof lucideLib.createElement === 'function') {
+          try {
+            const svg = lucideLib.createElement(lucideLib.icons[name]);
+            svg.setAttribute('class', className);
+            svg.setAttribute('stroke-width', String(strokeWidth));
+            svg.setAttribute('aria-hidden', 'true');
+            el.appendChild(svg);
+            return;
+          } catch {
+            // Fallback below if UMD icon creation fails
+          }
+        }
+
+        const fallback = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        fallback.setAttribute('viewBox', '0 0 24 24');
+        fallback.setAttribute('fill', 'none');
+        fallback.setAttribute('stroke', 'currentColor');
+        fallback.setAttribute('stroke-width', String(strokeWidth));
+        fallback.setAttribute('class', className);
+        fallback.setAttribute('aria-hidden', 'true');
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '12');
+        circle.setAttribute('r', '8');
+        fallback.appendChild(circle);
+        el.appendChild(fallback);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. 3-LAYER WEATHER SERVICE (GPS -> IPWHO.IS -> ANY-LOCATION SEARCH)
+    // =========================================================================
+
+    function formatNominatimLocation(address, lat, lon) {
+      if (!address || typeof address !== 'object') {
+        return `অক্ষাংশ ${toBnDigits(lat.toFixed(2))}, দ্রাঘিমাংশ ${toBnDigits(lon.toFixed(2))}`;
+      }
+      const cleanDistrict = (s) => String(s || '').replace(/\s*জেলা$/, '').trim();
+      const primaryRaw =
+        address.village ||
+        address.hamlet ||
+        address.suburb ||
+        address.neighbourhood ||
+        address.town ||
+        address.municipality ||
+        address.county ||
+        address.city ||
+        '';
+      const cleanPrimary = String(primaryRaw).replace(/\s*উপজেলা$/, '').trim();
+      const rawSecondary =
+        address.state_district ||
+        (address.city && address.city !== primaryRaw ? address.city : '') ||
+        address.state ||
+        address.country ||
+        '';
+      const secondary = cleanDistrict(rawSecondary);
+
+      if (cleanPrimary && secondary && !secondary.includes(cleanPrimary) && !cleanPrimary.includes(secondary)) {
+        return `${cleanPrimary}, ${secondary}`;
+      }
+      if (cleanPrimary) return cleanPrimary;
+      if (secondary) return secondary;
+      return `অক্ষাংশ ${toBnDigits(lat.toFixed(2))}, দ্রাঘিমাংশ ${toBnDigits(lon.toFixed(2))}`;
+    }
+
+    async function fetchReverseGeocode(lat, lon) {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=bn`;
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) {
+        throw new Error(`Nominatim HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return {
+        label: formatNominatimLocation(data?.address, lat, lon),
+        isCoordinateFallback: !data?.address,
+      };
+    }
+
+    function buildWeatherAdvice(data, locationLabel) {
+      const currentRain = Number(data?.current?.rain || 0);
+      const currentPrecip = Number(data?.current?.precipitation || 0);
+      const isRainingNow = currentRain > 0 || currentPrecip > 0;
+
+      const hourlyTimes = Array.isArray(data?.hourly?.time) ? data.hourly.time : [];
+      const hourlyProbs = Array.isArray(data?.hourly?.precipitation_probability) ? data.hourly.precipitation_probability : [];
+
+      let maxNextHoursProb = 0;
+      if (hourlyTimes.length && hourlyProbs.length) {
+        const nowMs = Date.now();
+        const horizonMs = nowMs + 6 * 3600 * 1000;
+        const upcoming = [];
+        for (let i = 0; i < hourlyTimes.length; i++) {
+          const tMs = new Date(hourlyTimes[i]).getTime();
+          if (!Number.isNaN(tMs) && tMs >= nowMs - 3600 * 1000 && tMs <= horizonMs) {
+            upcoming.push(Number(hourlyProbs[i] || 0));
+          }
+        }
+        if (upcoming.length > 0) {
+          maxNextHoursProb = Math.max(...upcoming);
+        } else {
+          maxNextHoursProb = Math.max(...hourlyProbs.slice(0, 6).map((v) => Number(v || 0)));
+        }
+      }
+
+      const effectiveProb = isRainingNow ? Math.max(maxNextHoursProb, 80) : maxNextHoursProb;
+      const unsafeToSpray = isRainingNow || effectiveProb > 50;
+      const probBn = toBnDigits(Math.round(effectiveProb));
+
+      const statusText = unsafeToSpray
+        ? isRainingNow
+          ? `এখন বৃষ্টি হচ্ছে (সম্ভাবনা ${probBn}%): এখন জমিতে বা বরজে স্প্রে করবেন না`
+          : `বৃষ্টির সম্ভাবনা বেশি (${probBn}%): এখন জমিতে বা বরজে স্প্রে করবেন না`
+        : `আবহাওয়া শুষ্ক (বৃষ্টির সম্ভাবনা ${probBn}%): বিকেলে স্প্রে করার উপযোগী`;
+
+      return {
+        locationLabel,
+        isRainingNow,
+        probability: Math.round(effectiveProb),
+        unsafeToSpray,
+        statusText,
+        sprayBadgeText: unsafeToSpray ? 'স্প্রে করবেন না' : 'স্প্রে করার উপযোগী',
+        updatedAt: Date.now(),
+      };
+    }
+
+    function getSavedWeatherLocation() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.WEATHER_LOC);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed.name === 'string' &&
+          parsed.name.trim() &&
+          typeof parsed.lat === 'number' &&
+          typeof parsed.lon === 'number'
+        ) {
+          return parsed;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveWeatherLocation({ name, lat, lon, source = 'manual' }) {
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.WEATHER_LOC,
+          JSON.stringify({ name, lat, lon, source })
+        );
+      } catch {
+        // Ignore storage errors safely
+      }
+    }
+
+    async function fetchOpenMeteoForecast(lat, lon, locationLabel, sourceMode, hasPlaceName = true) {
+      const meteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=precipitation,rain&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
+      const res = await fetch(meteoUrl);
+      if (!res.ok) {
+        throw new Error(`Open-Meteo HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return {
+        ...buildWeatherAdvice(data, locationLabel),
+        lat,
+        lon,
+        sourceMode,
+        hasPlaceName,
+      };
+    }
+
+    async function fetchLiveGpsWeather(lat, lon) {
+      const meteoPromise = fetchOpenMeteoForecast(lat, lon, '', 'gps', false);
+      const geoPromise = fetchReverseGeocode(lat, lon);
+      const [meteoResult, geoResult] = await Promise.allSettled([meteoPromise, geoPromise]);
+
+      if (meteoResult.status !== 'fulfilled') {
+        throw meteoResult.reason || new Error('আবহাওয়ার তথ্য পাওয়া যায়নি।');
+      }
+
+      const fallbackCoordLabel = `অক্ষাংশ ${toBnDigits(lat.toFixed(2))}, দ্রাঘিমাংশ ${toBnDigits(lon.toFixed(2))}`;
+      const hasName = geoResult.status === 'fulfilled' && !geoResult.value?.isCoordinateFallback;
+      const locationLabel = hasName ? geoResult.value.label : fallbackCoordLabel;
+
+      return {
+        ...meteoResult.value,
+        locationLabel,
+        hasPlaceName: hasName,
+      };
+    }
+
+    async function fetchWeatherViaIpFallback() {
+      const res = await fetch('https://ipwho.is/');
+      if (!res.ok) {
+        throw new Error(`ipwho.is HTTP ${res.status}`);
+      }
+      const ipData = await res.json();
+      if (!ipData || ipData.success === false || typeof ipData.latitude !== 'number' || typeof ipData.longitude !== 'number') {
+        throw new Error('IP অবস্থান পাওয়া যায়নি।');
+      }
+
+      const lat = ipData.latitude;
+      const lon = ipData.longitude;
+      const ipParts = [ipData.city, ipData.region].filter(Boolean);
+      const fallbackIpLabel = ipParts.length > 0 ? ipParts.join(', ') : (ipData.country || 'বর্তমান অবস্থান');
+
+      const [meteoResult, geoResult] = await Promise.allSettled([
+        fetchOpenMeteoForecast(lat, lon, fallbackIpLabel, 'ip', true),
+        fetchReverseGeocode(lat, lon),
+      ]);
+
+      if (meteoResult.status !== 'fulfilled') {
+        throw meteoResult.reason || new Error('আবহাওয়ার তথ্য পাওয়া যায়নি।');
+      }
+
+      const bnLabel = geoResult.status === 'fulfilled' && !geoResult.value?.isCoordinateFallback
+        ? geoResult.value.label
+        : fallbackIpLabel;
+
+      return {
+        ...meteoResult.value,
+        locationLabel: bnLabel,
+        sourceMode: 'ip',
+        hasPlaceName: true,
+      };
+    }
+
+    async function searchWeatherByLocationName(placeQuery) {
+      const cleanQuery = String(placeQuery || '').trim();
+      if (!cleanQuery) {
+        throw new Error('অনুগ্রহ করে উপজেলা, জেলা বা শহরের নাম লিখুন।');
+      }
+
+      let lat = null;
+      let lon = null;
+      let label = '';
+
+      // 1) Try Open-Meteo Geocoding API first
+      try {
+        const omUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanQuery)}&count=1&language=bn`;
+        const omRes = await fetch(omUrl);
+        if (omRes.ok) {
+          const omData = await omRes.json();
+          const hit = omData?.results?.[0];
+          if (hit && typeof hit.latitude === 'number' && typeof hit.longitude === 'number') {
+            lat = hit.latitude;
+            lon = hit.longitude;
+            const parts = [hit.name, hit.admin2 || hit.admin1 || hit.country].filter(Boolean);
+            label = [...new Set(parts)].join(', ');
+          }
+        }
+      } catch {
+        // Fallback to Nominatim search below
+      }
+
+      // 2) Fallback to Nominatim search (supports Bengali script queries like "গলাচিপা")
+      if (lat === null || lon === null) {
+        const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery)}&limit=1&addressdetails=1&accept-language=bn`;
+        const nomRes = await fetch(nomUrl, { headers: { Accept: 'application/json' } });
+        if (nomRes.ok) {
+          const nomData = await nomRes.json();
+          const hit = Array.isArray(nomData) ? nomData[0] : null;
+          if (hit && hit.lat && hit.lon) {
+            lat = Number(hit.lat);
+            lon = Number(hit.lon);
+            label = formatNominatimLocation(hit.address, lat, lon);
+          }
+        }
+      }
+
+      if (lat === null || lon === null || Number.isNaN(lat) || Number.isNaN(lon)) {
+        throw new Error(`"${cleanQuery}" নামে কোনো এলাকা খুঁজে পাওয়া যায়নি। বানান যাচাই করে আবার লিখুন।`);
+      }
+
+      return fetchOpenMeteoForecast(lat, lon, label || cleanQuery, 'search', true);
+    }
+
+    // =========================================================================
+    // 4. REAL-TIME GEMINI 2.5 FLASH API SERVICE (NO DEMO / NO EXPOSED KEY)
+    // =========================================================================
+
+    const GENERIC_AI_ERROR_MSG = 'দুঃখিত, এই মুহূর্তে সংযোগে সমস্যা হচ্ছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+
+    /**
+     * Client-side image compression (max width 800px, JPEG quality 0.7)
+     * with FileReader fallback for unsupported image formats.
+     */
+    function fileToBase64Part(file, maxWidth = 800, quality = 0.7) {
+      const rawFallback = () =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = String(reader.result || '');
+            const commaIdx = result.indexOf(',');
+            const base64Data = commaIdx >= 0 ? result.slice(commaIdx + 1) : result;
+            resolve({
+              inline_data: {
+                mime_type: file.type || 'image/jpeg',
+                data: base64Data,
+              },
+            });
+          };
+          reader.onerror = () => reject(new Error('ছবিটি পড়া যায়নি। অনুগ্রহ করে অন্য একটি ছবি দিন।'));
+          reader.readAsDataURL(file);
+        });
+
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let targetWidth = img.naturalWidth || img.width;
+            let targetHeight = img.naturalHeight || img.height;
+            if (targetWidth > maxWidth) {
+              targetHeight = Math.round((targetHeight * maxWidth) / targetWidth);
+              targetWidth = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              URL.revokeObjectURL(objectUrl);
+              rawFallback().then(resolve).catch(reject);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            URL.revokeObjectURL(objectUrl);
+            const commaIdx = dataUrl.indexOf(',');
+            resolve({
+              inline_data: {
+                mime_type: 'image/jpeg',
+                data: commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl,
+              },
+            });
+          } catch {
+            URL.revokeObjectURL(objectUrl);
+            rawFallback().then(resolve).catch(reject);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          rawFallback().then(resolve).catch(reject);
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function callGeminiFlash({ systemInstruction, contents, temperature = 0.3, maxOutputTokens = 450 }) {
+      const key = String(GEMINI_API_KEY || '').trim();
+      if (!key || key === 'PASTE_YOUR_GEMINI_API_KEY_HERE') {
+        throw new Error(GENERIC_AI_ERROR_MSG);
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+      let response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig: {
+              temperature,
+              maxOutputTokens,
+              thinkingConfig: { thinkingBudget: 0 },
+            },
+          }),
+        });
+      } catch {
+        throw new Error(GENERIC_AI_ERROR_MSG);
+      }
+
+      if (!response.ok) {
+        throw new Error(GENERIC_AI_ERROR_MSG);
+      }
+
+      const payload = await response.json().catch(() => null);
+      const text = payload?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n').trim();
+      if (!text) {
+        throw new Error(GENERIC_AI_ERROR_MSG);
+      }
+
+      return text;
+    }
+
+    async function runGeminiDiagnosis({
+      mode,
+      cropLabel,
+      query,
+      imageFile,
+      weather,
+    }) {
+      const systemInstruction = mode === 'betel' ? BETEL_SYSTEM_INSTRUCTION : GENERAL_CROP_SYSTEM_INSTRUCTION;
+      const weatherContext = weather
+        ? `অবস্থান: ${weather.locationLabel}। বর্তমান আবহাওয়া ও বৃষ্টির অবস্থা: ${weather.statusText} (বৃষ্টির সম্ভাবনা: ${weather.probability}%)।`
+        : 'বর্তমান বৃষ্টির তথ্য পাওয়া যায়নি; সাধারণ বিকেলে স্প্রে সতর্কতা দিন।';
+
+      const userPromptParts = [];
+      if (mode === 'general' && cropLabel) {
+        userPromptParts.push(`ফসলের ধরন: ${cropLabel}`);
+      }
+      userPromptParts.push(`কৃষকের প্রশ্ন বা সমস্যার বিবরণ: ${query?.trim() || 'আপলোড করা ছবিটি বিশ্লেষণ করে রোগ বা সমস্যা ও সমাধান বলুন।'}`);
+      userPromptParts.push(weatherContext);
+
+      const parts = [{ text: userPromptParts.join('\n') }];
+      if (imageFile) {
+        const imgPart = await fileToBase64Part(imageFile);
+        parts.push(imgPart);
+      }
+
+      return callGeminiFlash({
+        systemInstruction,
+        contents: [{ role: 'user', parts }],
+        temperature: 0.3,
+        maxOutputTokens: 450,
+      });
+    }
+
+    async function runConversationalAiChat({
+      history,
+      userText,
+      imageFile,
+      weather,
+    }) {
+      const weatherContext = weather
+        ? `কৃষকের বর্তমান অবস্থান: ${weather.locationLabel}। আবহাওয়া: ${weather.statusText} (বৃষ্টির সম্ভাবনা ${weather.probability}%)।`
+        : 'কৃষকের বর্তমান অবস্থান শনাক্ত হয়নি; সাধারণ বিকেলে স্প্রে ও বৃষ্টি সতর্কতা উল্লেখ করুন।';
+
+      const recentTurns = (history || []).slice(-12).map((m) => ({
+        role: m.role === 'model' ? 'model' : 'user',
+        parts: [{ text: m.text }],
+      }));
+
+      const currentParts = [
+        { text: `${userText.trim() || 'এই ছবিটি বিশ্লেষণ করে পরামর্শ দিন।'}\n\n[প্রাসঙ্গিক আবহাওয়া তথ্য: ${weatherContext}]` },
+      ];
+      if (imageFile) {
+        const imgPart = await fileToBase64Part(imageFile);
+        currentParts.push(imgPart);
+      }
+
+      return callGeminiFlash({
+        systemInstruction: AI_CHAT_SYSTEM_INSTRUCTION,
+        contents: [...recentTurns, { role: 'user', parts: currentParts }],
+        temperature: 0.3,
+        maxOutputTokens: 450,
+      });
+    }
+
+    // =========================================================================
+    // 5. COMMUNITY TEMP CHAT SERVICE (FIREBASE FIRESTORE + LOCALSTORAGE FALLBACK)
+    // =========================================================================
+
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const FIRESTORE_COLLECTION = 'krishi_temp_chat';
+
+    function getFirebaseDb() {
+      if (!hasValidFirebaseConfig() || !window.firebase) return null;
+      try {
+        const app = window.firebase.apps.length
+          ? window.firebase.app()
+          : window.firebase.initializeApp(MY_FIREBASE_CONFIG);
+        return window.firebase.firestore(app);
+      } catch {
+        return null;
+      }
+    }
+
+    /**
+     * Deletes expired (>24h) messages from Firestore (if configured) or localStorage.
+     */
+    async function deleteExpiredMessages() {
+      const now = Date.now();
+      const db = getFirebaseDb();
+
+      if (db) {
+        try {
+          const snap = await db
+            .collection(FIRESTORE_COLLECTION)
+            .where('expiresAt', '<=', now)
+            .limit(50)
+            .get();
+          if (!snap.empty) {
+            const batch = db.batch();
+            snap.docs.forEach((doc) => batch.delete(doc.ref));
+            await batch.commit();
+          }
+          return [];
+        } catch {
+          // Fall through silently if rules/network restrict batch delete
+        }
+      }
+
+      let list = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.TEMP_CHAT);
+        if (raw) {
+          list = JSON.parse(raw);
+        }
+      } catch {
+        list = [];
+      }
+      const active = Array.isArray(list)
+        ? list.filter((m) => m && !m.isSample && m.expiresAt > now)
+        : [];
+      localStorage.setItem(STORAGE_KEYS.TEMP_CHAT, JSON.stringify(active));
+      return active;
+    }
+
+    /**
+     * Fetches active temporary messages for a sub-room ('betel' | 'general').
+     */
+    async function fetchTempMessages(roomId) {
+      const db = getFirebaseDb();
+      const now = Date.now();
+
+      if (db) {
+        const snap = await db
+          .collection(FIRESTORE_COLLECTION)
+          .where('roomId', '==', roomId)
+          .get();
+        const rows = snap.docs
+          .map((doc) => ({ id: doc.id, ...doc.data() }))
+          .filter((m) => m && m.expiresAt > now)
+          .sort((a, b) => a.createdAt - b.createdAt);
+        return rows;
+      }
+
+      const allActive = await deleteExpiredMessages();
+      return allActive
+        .filter((m) => m.roomId === roomId)
+        .sort((a, b) => a.createdAt - b.createdAt);
+    }
+
+    /**
+     * Subscribes to live Firestore updates (or returns null for localStorage polling).
+     */
+    function subscribeTempMessages(roomId, onData, onError) {
+      const db = getFirebaseDb();
+      if (!db) return null;
+
+      return db
+        .collection(FIRESTORE_COLLECTION)
+        .where('roomId', '==', roomId)
+        .onSnapshot(
+          (snap) => {
+            const now = Date.now();
+            const rows = snap.docs
+              .map((doc) => ({ id: doc.id, ...doc.data() }))
+              .filter((m) => m && m.expiresAt > now)
+              .sort((a, b) => a.createdAt - b.createdAt);
+            onData(rows);
+          },
+          (err) => {
+            if (onError) onError(err);
+          }
+        );
+    }
+
+    /**
+     * Validates and saves a new temporary message with 24-hour TTL and optional reply quote.
+     */
+    async function sendTempMessage({ roomId, senderName, district, text, replyTo = null }) {
+      const cleanName = String(senderName || '').trim();
+      const cleanArea = String(district || '').trim();
+      const cleanText = String(text || '').trim();
+
+      if (!cleanName || !cleanArea) {
+        throw new Error('বার্তা পাঠাতে আপনার নাম এবং এলাকা/জেলার নাম লিখুন।');
+      }
+      if (!cleanText) {
+        throw new Error('অনুগ্রহ করে বার্তা লিখুন।');
+      }
+
+      const linkPattern = /(https?:\/\/|www\.|[a-zA-Z0-9-]+\.(com|net|org|xyz|info|ly|me|io|bd)\b)/i;
+      if (linkPattern.test(cleanText)) {
+        throw new Error('নিরাপত্তার জন্য চ্যাটে কোনো ওয়েবসাইট লিংক (http:// বা www.) পাঠানো যাবে না।');
+      }
+
+      const now = Date.now();
+      const msgPayload = {
+        roomId,
+        senderName: cleanName,
+        district: cleanArea,
+        text: cleanText,
+        replyTo: replyTo
+          ? {
+              id: replyTo.id,
+              senderName: replyTo.senderName,
+              district: replyTo.district,
+              snippet: replyTo.snippet,
+            }
+          : null,
+        createdAt: now,
+        expiresAt: now + TWENTY_FOUR_HOURS_MS,
+      };
+
+      const db = getFirebaseDb();
+      if (db) {
+        const docRef = await db.collection(FIRESTORE_COLLECTION).add(msgPayload);
+        deleteExpiredMessages();
+        return { id: docRef.id, ...msgPayload };
+      }
+
+      const newMessage = {
+        id: `msg-${now}-${Math.random().toString(36).slice(2, 7)}`,
+        ...msgPayload,
+      };
+      const active = await deleteExpiredMessages();
+      const next = [...active, newMessage];
+      localStorage.setItem(STORAGE_KEYS.TEMP_CHAT, JSON.stringify(next));
+      return newMessage;
+    }
+
+    // =========================================================================
+    // 6. SHARED SPEECH SYNTHESIS (TTS) & VOICE INPUT HOOKS
+    // =========================================================================
+
+    function useBengaliTTS() {
+      const [isSpeaking, setIsSpeaking] = useState(false);
+      const [speakingId, setSpeakingId] = useState(null);
+      const [ttsError, setTtsError] = useState('');
+
+      const stop = useCallback(() => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        setIsSpeaking(false);
+        setSpeakingId(null);
+      }, []);
+
+      const speak = useCallback((rawText, targetId = 'default') => {
+        setTtsError('');
+        if (!('speechSynthesis' in window)) {
+          setTtsError('আপনার ব্রাউজারে অডিও পাঠ (Speech Synthesis) সুবিধা সমর্থিত নয়।');
+          return;
+        }
+        if (isSpeaking && speakingId === targetId) {
+          window.speechSynthesis.cancel();
+          setIsSpeaking(false);
+          setSpeakingId(null);
+          return;
+        }
+
+        const clean = String(rawText || '')
+          .replace(/[*#_`•]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!clean) return;
+
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(clean);
+          utterance.lang = 'bn-BD';
+          utterance.rate = 0.95;
+
+          const voices = window.speechSynthesis.getVoices();
+          const bnVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('bn'));
+          if (bnVoice) {
+            utterance.voice = bnVoice;
+          }
+
+          utterance.onstart = () => {
+            setIsSpeaking(true);
+            setSpeakingId(targetId);
+          };
+          utterance.onend = () => {
+            setIsSpeaking(false);
+            setSpeakingId(null);
+          };
+          utterance.onerror = () => {
+            setIsSpeaking(false);
+            setSpeakingId(null);
+            setTtsError('অডিও চালু করতে সমস্যা হয়েছে। ডিভাইসে বাংলা ভয়েস প্যাক নাও থাকতে পারে।');
+          };
+
+          window.speechSynthesis.speak(utterance);
+          setIsSpeaking(true);
+          setSpeakingId(targetId);
+        } catch {
+          setIsSpeaking(false);
+          setSpeakingId(null);
+          setTtsError('অডিও প্লেব্যাক শুরু করা যায়নি।');
+        }
+      }, [isSpeaking, speakingId]);
+
+      useEffect(() => {
+        return () => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        };
+      }, []);
+
+      return { isSpeaking, speakingId, ttsError, speak, stop };
+    }
+
+    function useBengaliVoiceInput(onTranscript) {
+      const [isListening, setIsListening] = useState(false);
+      const [voiceError, setVoiceError] = useState('');
+      const recognitionRef = useRef(null);
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      const toggleListening = useCallback(() => {
+        setVoiceError('');
+        if (!SpeechRecognition) {
+          setVoiceError('এই ব্রাউজারে বাংলা ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে নিচের বক্সে টাইপ করুন।');
+          return;
+        }
+
+        if (isListening && recognitionRef.current) {
+          recognitionRef.current.stop();
+          setIsListening(false);
+          return;
+        }
+
+        try {
+          const recognition = new SpeechRecognition();
+          recognition.lang = 'bn-BD';
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+
+          recognition.onstart = () => setIsListening(true);
+          recognition.onresult = (event) => {
+            const transcript = event?.results?.[0]?.[0]?.transcript || '';
+            if (transcript.trim()) {
+              onTranscript(transcript.trim());
+            }
+          };
+          recognition.onerror = (e) => {
+            setIsListening(false);
+            if (e?.error === 'not-allowed') {
+              setVoiceError('মাইক্রোফোনের অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে মাইক্রোফোন অনুমতি চালু করুন।');
+            } else if (e?.error === 'no-speech') {
+              setVoiceError('কোনো কথা শোনা যায়নি। মাইকের কাছে স্পষ্টভাবে আবার বলুন।');
+            } else {
+              setVoiceError('ভয়েস ইনপুটে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন বা টাইপ করুন।');
+            }
+          };
+          recognition.onend = () => setIsListening(false);
+
+          recognitionRef.current = recognition;
+          recognition.start();
+        } catch {
+          setIsListening(false);
+          setVoiceError('ভয়েস রেকর্ডিং চালু করা যায়নি।');
+        }
+      }, [SpeechRecognition, isListening, onTranscript]);
+
+      useEffect(() => {
+        return () => {
+          if (recognitionRef.current) {
+            try { recognitionRef.current.stop(); } catch {}
+          }
+        };
+      }, []);
+
+      return { isListening, voiceError, toggleListening };
+    }
+
+    // =========================================================================
+    // 7. COMPACT FLOATING RAIN STATUS BANNER (GPS + IP FALLBACK + ANY SEARCH)
+    // =========================================================================
+
+    function RainStatusCard({ weatherState, onRefreshCurrent, onSearchLocation, onUseGpsLocation }) {
+      const [searchOpen, setSearchOpen] = useState(false);
+      const [searchText, setSearchText] = useState('');
+      const [searchError, setSearchError] = useState('');
+      const [searching, setSearching] = useState(false);
+      const [gpsDetecting, setGpsDetecting] = useState(false);
+      const searchInputRef = useRef(null);
+
+      useEffect(() => {
+        if (searchOpen) {
+          setTimeout(() => searchInputRef.current?.focus(), 40);
+        }
+      }, [searchOpen]);
+
+      const handleSearchSubmit = async (e) => {
+        e.preventDefault();
+        const q = searchText.trim();
+        if (!q) {
+          setSearchError('উপজেলা, জেলা বা শহরের নাম লিখুন।');
+          return;
+        }
+        setSearchError('');
+        setSearching(true);
+        try {
+          await onSearchLocation(q);
+          setSearchOpen(false);
+          setSearchText('');
+        } catch (err) {
+          setSearchError(err?.message || 'এলাকাটি খুঁজে পাওয়া যায়নি।');
+        } finally {
+          setSearching(false);
+        }
+      };
+
+      const handleExplicitGpsClick = async () => {
+        setSearchError('');
+        setGpsDetecting(true);
+        try {
+          await onUseGpsLocation();
+          setSearchOpen(false);
+          setSearchText('');
+        } catch (err) {
+          setSearchError(err?.message || 'ফোনের GPS অবস্থান পাওয়া যায়নি।');
+        } finally {
+          setGpsDetecting(false);
+        }
+      };
+
+      const renderSearchForm = () => {
+        if (!searchOpen) return null;
+        return (
+          <form onSubmit={handleSearchSubmit} className="pt-2.5 mt-2.5 border-t border-emerald-900/10 space-y-2.5 animate-fade-in">
+            <label htmlFor="weather-location-search" className="block text-xs font-bold text-gray-800">
+              যেকোনো উপজেলা, জেলা বা শহরের নাম লিখুন (বাংলা বা ইংরেজি)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                ref={searchInputRef}
+                id="weather-location-search"
+                type="text"
+                maxLength="80"
+                value={searchText}
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                  if (searchError) setSearchError('');
+                }}
+                placeholder="যেমন: গলাচিপা, পটুয়াখালী বা Rajshahi"
+                className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-emerald-900/15 bg-[#F4F7F5]/60 px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-emerald-700"
+              />
+              <button
+                type="submit"
+                disabled={searching || gpsDetecting}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900 disabled:opacity-60 transition-all duration-200 active:scale-[0.98] shrink-0"
+              >
+                {searching ? 'খুঁজছি...' : 'খুঁজুন'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setSearchError('');
+                }}
+                aria-label="অনুসন্ধান বন্ধ করুন"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-[#F4F7F5] border border-emerald-900/10 text-gray-700 flex items-center justify-center hover:bg-gray-100 shrink-0"
+              >
+                <Icon name="X" className="w-4 h-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={searching || gpsDetecting}
+              onClick={handleExplicitGpsClick}
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-900/15 text-emerald-900 text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-emerald-100 disabled:opacity-60 transition-all duration-200 active:scale-[0.98]"
+            >
+              <Icon name={gpsDetecting ? 'Loader2' : 'LocateFixed'} className={`w-4 h-4 ${gpsDetecting ? 'animate-spin' : ''}`} />
+              <span>{gpsDetecting ? 'GPS লোকেশন যাচাই হচ্ছে...' : 'বর্তমান GPS লোকেশন ব্যবহার করুন'}</span>
+            </button>
+
+            {searchError && (
+              <p role="alert" className="text-xs text-rose-800 font-semibold">
+                {searchError}
+              </p>
+            )}
+          </form>
+        );
+      };
+
+      if (weatherState.status === 'loading') {
+        return (
+          <section
+            aria-label="তাৎক্ষণিক বৃষ্টি ও স্প্রে সতর্কতা"
+            className="rounded-2xl bg-white border border-emerald-900/10 p-3.5 flex items-center gap-3"
+          >
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+              <Icon name="Loader2" className="w-5 h-5 animate-spin" />
+            </div>
+            <p className="text-sm font-semibold text-gray-800">
+              বৃষ্টির অবস্থা যাচাই করা হচ্ছে...
+            </p>
+          </section>
+        );
+      }
+
+      if (weatherState.status === 'error' || !weatherState.data) {
+        return (
+          <section
+            aria-label="আবহাওয়া তথ্য"
+            className="rounded-2xl bg-white border border-emerald-900/10 p-3.5 space-y-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <p role="alert" className="text-xs sm:text-sm font-semibold text-gray-800 min-w-0 flex-1">
+                {weatherState.error || 'অবস্থান স্বয়ংক্রিয়ভাবে পাওয়া যায়নি। আপনার এলাকার নাম লিখে খুঁজুন।'}
+              </p>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen((v) => !v)}
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-900 transition-all duration-200 active:scale-[0.98]"
+                >
+                  <Icon name="Search" className="w-4 h-4" />
+                  <span>এলাকা খুঁজুন</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onRefreshCurrent}
+                  aria-label="পুনরায় চেষ্টা করুন"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-[#F4F7F5] border border-emerald-900/10 text-gray-800 flex items-center justify-center hover:bg-emerald-50"
+                >
+                  <Icon name="RefreshCw" className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            {renderSearchForm()}
+          </section>
+        );
+      }
+
+      const w = weatherState.data;
+
+      return (
+        <section
+          aria-label="তাৎক্ষণিক বৃষ্টি ও স্প্রে সতর্কতা"
+          className="rounded-2xl bg-white border border-emerald-900/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-3.5 animate-fade-in"
+        >
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                  w.unsafeToSpray ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'
+                }`}
+              >
+                <Icon name={w.unsafeToSpray ? 'CloudRain' : 'Sun'} className="w-5 h-5" />
+              </div>
+
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                    📍 {w.locationLabel}
+                  </span>
+                  <span className="text-xs font-semibold text-gray-600">
+                    • বৃষ্টি {toBnDigits(w.probability)}%
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                      w.unsafeToSpray
+                        ? 'bg-rose-100 text-rose-800'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {w.sprayBadgeText}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                aria-expanded={searchOpen}
+                aria-label="যেকোনো এলাকা বা জেলা খুঁজুন"
+                onClick={() => setSearchOpen((v) => !v)}
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-[#F4F7F5] border border-emerald-900/10 text-emerald-900 flex items-center justify-center hover:bg-emerald-50 transition-all duration-200 active:scale-[0.98]"
+              >
+                <Icon name="Search" className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onRefreshCurrent}
+                aria-label="এই এলাকার বৃষ্টির তথ্য রিফ্রেশ করুন"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-[#F4F7F5] border border-emerald-900/10 text-gray-800 flex items-center justify-center hover:bg-emerald-50 transition-all duration-200 active:scale-[0.98]"
+              >
+                <Icon name="RefreshCw" className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {renderSearchForm()}
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 8. SHARED SMART DIAGNOSIS WORKSPACE (TABS 1 & 2)
+    // =========================================================================
+
+    function DiagnosisWorkspace({
+      mode,
+      weather,
+    }) {
+      const isBetel = mode === 'betel';
+      const [selectedCropId, setSelectedCropId] = useState(CROP_CATEGORIES[0].id);
+      const [query, setQuery] = useState('');
+      const [imageFile, setImageFile] = useState(null);
+      const [imagePreviewUrl, setImagePreviewUrl] = useState('');
+      const [status, setStatus] = useState('idle');
+      const [errorMsg, setErrorMsg] = useState('');
+      const [resultText, setResultText] = useState('');
+      const [copied, setCopied] = useState(false);
+
+      const cameraInputRef = useRef(null);
+      const galleryInputRef = useRef(null);
+      const resultHeadingRef = useRef(null);
+
+      const { isSpeaking, ttsError, speak, stop } = useBengaliTTS();
+
+      const handleVoiceTranscript = useCallback((spoken) => {
+        setQuery((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken));
+      }, []);
+
+      const { isListening, voiceError, toggleListening } = useBengaliVoiceInput(handleVoiceTranscript);
+
+      const activeCrop = useMemo(
+        () => CROP_CATEGORIES.find((c) => c.id === selectedCropId) || CROP_CATEGORIES[0],
+        [selectedCropId]
+      );
+
+      const chips = isBetel ? BETEL_CHIPS : activeCrop.chips;
+      const parsedSections = useMemo(() => parseAdviceSections(resultText), [resultText]);
+
+      useEffect(() => {
+        return () => {
+          if (imagePreviewUrl) {
+            URL.revokeObjectURL(imagePreviewUrl);
+          }
+        };
+      }, [imagePreviewUrl]);
+
+      const handleImageSelect = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          setErrorMsg('অনুগ্রহ করে শুধুমাত্র ছবি ফাইল (JPG, PNG, WebP) নির্বাচন করুন।');
+          return;
+        }
+        if (imagePreviewUrl) {
+          URL.revokeObjectURL(imagePreviewUrl);
+        }
+        setImageFile(file);
+        setImagePreviewUrl(URL.createObjectURL(file));
+        setErrorMsg('');
+      };
+
+      const handleClearImage = () => {
+        if (imagePreviewUrl) {
+          URL.revokeObjectURL(imagePreviewUrl);
+        }
+        setImageFile(null);
+        setImagePreviewUrl('');
+        if (cameraInputRef.current) cameraInputRef.current.value = '';
+        if (galleryInputRef.current) galleryInputRef.current.value = '';
+      };
+
+      const handleChipClick = (chipText) => {
+        setQuery((prev) => (prev.trim() === chipText ? '' : chipText));
+        setErrorMsg('');
+      };
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        stop();
+        if (!imageFile && !query.trim()) {
+          setErrorMsg('পরামর্শ পেতে অনুগ্রহ করে আক্রান্ত পাতা বা ফসলের একটি ছবি দিন অথবা নিচে সমস্যাটি লিখুন।');
+          return;
+        }
+
+        setStatus('loading');
+        setErrorMsg('');
+        setCopied(false);
+
+        try {
+          const text = await runGeminiDiagnosis({
+            mode,
+            cropLabel: isBetel ? 'পান (পানের বরজ)' : activeCrop.label,
+            query,
+            imageFile,
+            weather,
+          });
+          setResultText(text);
+          setStatus('success');
+          setTimeout(() => {
+            resultHeadingRef.current?.focus();
+          }, 50);
+        } catch (err) {
+          setStatus('error');
+          setErrorMsg(err?.message || GENERIC_AI_ERROR_MSG);
+        }
+      };
+
+      const handleCopy = async () => {
+        if (!resultText) return;
+        try {
+          await navigator.clipboard.writeText(resultText);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          // Clipboard fallback ignored safely
+        }
+      };
+
+      const getSectionStyle = (idx) => {
+        if (idx === 0) return 'bg-emerald-50 border-emerald-200/80 text-emerald-950';
+        if (idx === 1) return 'bg-slate-50 border-gray-200 text-gray-900';
+        if (idx === 2) return 'bg-emerald-50/60 border-emerald-200/70 text-gray-900';
+        if (idx === 3) return 'bg-amber-50/75 border-amber-200 text-gray-900';
+        return 'bg-rose-50 border-rose-200 text-rose-950';
+      };
+
+      const textareaId = `query-input-${mode}`;
+
+      return (
+        <div className="space-y-4 animate-fade-in">
+          {/* Rich Gradient Hero Card (Clean, no eyebrow capsule, no bg grid) */}
+          <section
+            aria-labelledby={`hero-title-${mode}`}
+            className="rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-teal-950 text-white p-5 shadow-[0_12px_32px_rgba(6,95,70,0.18)]"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <h2 id={`hero-title-${mode}`} className="text-xl sm:text-2xl font-bold tracking-tight leading-snug text-white">
+                  {isBetel ? 'পানের বরজ রোগ নির্ণয় ও পরিচর্যা' : 'অন্যান্য ফসল ও সবজির রোগ নির্ণয়'}
+                </h2>
+                <p className="text-sm text-emerald-100 leading-relaxed">
+                  {isBetel
+                    ? 'BARI ও DAE নির্দেশিকা অনুযায়ী পানের পাতা, লতা ও গোড়ার রোগ শনাক্ত করে সঠিক মাত্রা ও স্প্রে সময় জানুন।'
+                    : 'ধান, আলু, সবজি, মরিচ ও ফলমূলের ছবি দিয়ে তাৎক্ষণিক কৃষি পরামর্শ ও স্প্রে সতর্কতা জানুন।'}
+                </p>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-emerald-950/60 border border-emerald-700/60 flex items-center justify-center shrink-0">
+                <Icon name={isBetel ? 'Sprout' : 'Wheat'} className="w-6 h-6 text-amber-300" />
+              </div>
+            </div>
+          </section>
+
+          {/* Crop Category Quick Selector (Tab 2 only) */}
+          {!isBetel && (
+            <section aria-label="ফসলের ধরন নির্বাচন" className="rounded-3xl bg-white border border-emerald-900/10 p-4">
+              <p className="text-sm font-bold text-gray-900 mb-3">ফসলের ধরন বেছে নিন</p>
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                {CROP_CATEGORIES.map((cat) => {
+                  const selected = cat.id === selectedCropId;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setSelectedCropId(cat.id);
+                        setErrorMsg('');
+                      }}
+                      className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold border whitespace-nowrap transition-all duration-200 active:scale-[0.98] shrink-0 ${
+                        selected
+                          ? 'bg-emerald-800 text-white border-emerald-800'
+                          : 'bg-[#F4F7F5] text-gray-800 border-emerald-900/10 hover:bg-emerald-50'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Smart Scanner & Diagnosis Input Card */}
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-3xl bg-white border border-emerald-900/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-5 space-y-5"
+          >
+            {/* Hidden Native File Inputs */}
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleImageSelect}
+              aria-label="ক্যামেরা দিয়ে ছবি তুলুন"
+              className="sr-only"
+              id={`camera-input-${mode}`}
+            />
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageSelect}
+              aria-label="গ্যালারি থেকে ছবি নির্বাচন করুন"
+              className="sr-only"
+              id={`gallery-input-${mode}`}
+            />
+
+            {/* Smart Viewfinder Card */}
+            {!imagePreviewUrl ? (
+              <div className="rounded-2xl bg-[#F4F7F5] border border-emerald-900/10 p-5 space-y-4 text-center">
+                <div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                  <Icon name="Camera" className="w-7 h-7" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-base font-bold text-gray-900">
+                    {isBetel ? 'আক্রান্ত পাতা বা লতার ছবি তুলুন' : 'আক্রান্ত ফসল বা পাতার ছবি তুলুন'}
+                  </p>
+                  <p className="text-xs text-gray-600">
+                    পরিষ্কার আলোতে আক্রান্ত অংশের কাছ থেকে ছবি দিলে সঠিক রোগ নির্ণয় সহজ হয়
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 hover:from-emerald-800 hover:to-emerald-950 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <Icon name="Camera" className="w-5 h-5" />
+                    <span>ক্যামেরা</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-900/15 font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-100 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <Icon name="ImagePlus" className="w-5 h-5" />
+                    <span>গ্যালারি</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="relative rounded-2xl overflow-hidden bg-gray-100 border border-emerald-900/15">
+                <div className="w-full aspect-[4/3] max-h-64">
+                  <img
+                    src={imagePreviewUrl}
+                    alt={isBetel ? 'আপলোড করা পানের পাতা বা লতার ছবি' : 'আপলোড করা ফসলের ছবি'}
+                    width="640"
+                    height="480"
+                    className="w-full h-full object-contain bg-gray-900/5"
+                  />
+                </div>
+                <div className="absolute bottom-3 right-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-white text-gray-900 border border-gray-300 shadow-sm text-xs font-bold flex items-center gap-1.5 hover:bg-gray-50 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <Icon name="Camera" className="w-4 h-4 text-emerald-800" />
+                    <span>পরিবর্তন করুন</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearImage}
+                    aria-label="ছবি মুছুন"
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-full bg-white text-rose-800 border border-rose-200 shadow-sm text-xs font-bold flex items-center justify-center hover:bg-rose-50 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <Icon name="Trash2" className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Quick-Select Issue Chips */}
+            <div className="space-y-2.5">
+              <p className="text-sm font-bold text-gray-900">
+                দ্রুত সমস্যা বেছে নিন
+              </p>
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                {chips.map((chip) => {
+                  const isActive = query.trim() === chip;
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => handleChipClick(chip)}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border whitespace-nowrap inline-flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] shrink-0 ${
+                        isActive
+                          ? 'bg-emerald-50 text-emerald-900 border-emerald-700 ring-2 ring-emerald-700/30 font-bold'
+                          : 'bg-[#F4F7F5] text-gray-800 border-emerald-900/10 hover:bg-emerald-50'
+                      }`}
+                    >
+                      {isActive && <Icon name="Check" className="w-4 h-4 text-emerald-800" />}
+                      <span>{chip}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Combined Smart Input Bar (Textarea + Floating Voice Mic Inside) */}
+            <div className="space-y-2">
+              <label htmlFor={textareaId} className="block text-sm font-bold text-gray-900">
+                সমস্যার বিবরণ লিখুন বা মুখে বলুন
+              </label>
+              <div className="rounded-2xl border border-emerald-900/15 bg-[#F4F7F5]/60 p-3.5 focus-within:border-emerald-700 focus-within:bg-white transition-colors">
+                <textarea
+                  id={textareaId}
+                  rows="3"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    if (errorMsg) setErrorMsg('');
+                  }}
+                  placeholder={
+                    isBetel
+                      ? 'পানের পাতা বা লতার সমস্যা লিখুন অথবা নিচের মাইকে বলুন...'
+                      : `${activeCrop.label} ফসলের কী সমস্যা হচ্ছে লিখুন অথবা মাইকে বলুন...`
+                  }
+                  className="w-full bg-transparent text-base text-gray-900 placeholder:text-gray-500 resize-none focus:outline-none"
+                />
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-emerald-900/10">
+                  <span className="text-xs text-gray-600">
+                    বাংলায় কথা বলেও সমস্যা জানাতে পারবেন
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleListening}
+                    aria-pressed={isListening}
+                    className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.98] shrink-0 ${
+                      isListening
+                        ? 'bg-rose-700 text-white animate-pulse'
+                        : 'bg-emerald-800 text-white hover:bg-emerald-900'
+                    }`}
+                  >
+                    <Icon name={isListening ? 'MicOff' : 'Mic'} className="w-4 h-4" />
+                    <span>{isListening ? 'শুনছি...' : 'মুখে বলুন'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {voiceError && (
+                <p role="alert" className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5">
+                  {voiceError}
+                </p>
+              )}
+            </div>
+
+            {errorMsg && (
+              <div role="alert" className="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-sm text-rose-900 flex items-start gap-2.5">
+                <Icon name="AlertTriangle" className="w-5 h-5 text-rose-800 shrink-0 mt-0.5" />
+                <p className="font-semibold min-w-0">{errorMsg}</p>
+              </div>
+            )}
+
+            {/* Full-Width High-Impact Gradient CTA */}
+            <button
+              type="submit"
+              disabled={status === 'loading'}
+              className="w-full min-h-[54px] px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-900 text-white font-bold text-base shadow-[0_8px_20px_rgba(6,95,70,0.22)] flex items-center justify-center gap-2.5 hover:from-emerald-800 hover:to-emerald-950 disabled:opacity-70 transition-all duration-200 active:scale-[0.98]"
+            >
+              {status === 'loading' ? (
+                <>
+                  <Icon name="Loader2" className="w-5 h-5 animate-spin" />
+                  <span>
+                    {imageFile
+                      ? 'ছবি বিশ্লেষণ করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...'
+                      : 'প্রশ্ন বিশ্লেষণ করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Icon name="Stethoscope" className="w-5 h-5 text-amber-300" />
+                  <span>AI দিয়ে রোগ নির্ণয় করুন</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Empty / Loading / Structured Result States */}
+          {status === 'idle' && !resultText && (
+            <section
+              aria-label="প্রাথমিক নির্দেশনা"
+              className="rounded-2xl bg-white border border-emerald-900/10 p-4 text-sm text-gray-700 flex items-start gap-3"
+            >
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+                <Icon name="Info" className="w-5 h-5" />
+              </div>
+              <p className="leading-relaxed">
+                {isBetel
+                  ? 'এখনো কোনো বিশ্লেষণ করা হয়নি। ছবি ছাড়াই সরাসরি প্রশ্ন লিখে বা সমস্যা বাটন চেপে, অথবা পানের পাতার ছবি দিয়ে "AI দিয়ে রোগ নির্ণয় করুন" বাটনে চাপ দিন।'
+                  : 'এখনো কোনো বিশ্লেষণ করা হয়নি। ছবি ছাড়াই ফসলের ধরন ও সমস্যা লিখে, অথবা ছবি দিয়ে "AI দিয়ে রোগ নির্ণয় করুন" বাটনে চাপ দিন।'}
+              </p>
+            </section>
+          )}
+
+          {status === 'loading' && (
+            <section
+              aria-live="polite"
+              className="rounded-3xl bg-white border border-emerald-900/10 p-6 text-center space-y-2.5 animate-fade-in"
+            >
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800">
+                <Icon name="Loader2" className="w-6 h-6 animate-spin" />
+              </div>
+              <p className="text-base font-bold text-gray-900">
+                {imageFile
+                  ? 'ছবি বিশ্লেষণ করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...'
+                  : 'প্রশ্ন বিশ্লেষণ করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...'}
+              </p>
+              <p className="text-xs text-gray-600">
+                {weather
+                  ? `${weather.locationLabel}-এর বৃষ্টির সম্ভাবনা (${toBnDigits(weather.probability)}%) অনুযায়ী পরামর্শ তৈরি হচ্ছে।`
+                  : 'BARI ও DAE নির্দেশিকা অনুযায়ী পরামর্শ তৈরি হচ্ছে।'}
+              </p>
+            </section>
+          )}
+
+          {resultText && status !== 'loading' && (
+            <section
+              aria-labelledby={`result-heading-${mode}`}
+              className="rounded-3xl bg-white border border-emerald-900/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden animate-fade-in"
+            >
+              <div className="h-1.5 bg-gradient-to-r from-emerald-700 to-teal-700" />
+              <div className="p-4 sm:p-5 border-b border-emerald-900/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3
+                    id={`result-heading-${mode}`}
+                    ref={resultHeadingRef}
+                    tabIndex="-1"
+                    className="text-lg font-bold tracking-tight text-gray-900"
+                  >
+                    {isBetel ? 'পানের বরজ বিশেষজ্ঞ পরামর্শ' : `${activeCrop.label} কৃষি পরামর্শ`}
+                  </h3>
+                  <p className="text-xs text-gray-600 font-medium">
+                    BARI ও DAE নির্দেশিকা অনুযায়ী পরামর্শ
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => speak(resultText)}
+                    className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.98] ${
+                      isSpeaking
+                        ? 'bg-amber-500 text-gray-900'
+                        : 'bg-emerald-800 text-white hover:bg-emerald-900'
+                    }`}
+                  >
+                    <Icon name={isSpeaking ? 'Square' : 'Volume2'} className="w-4 h-4" />
+                    <span>{isSpeaking ? 'থামান' : 'শুনুন'}</span>
+                    {isSpeaking && (
+                      <span className="inline-flex items-end gap-0.5 h-3.5" aria-hidden="true">
+                        <span className="w-1 h-full bg-gray-900 rounded-full sound-bar-1 origin-bottom" />
+                        <span className="w-1 h-full bg-gray-900 rounded-full sound-bar-2 origin-bottom" />
+                        <span className="w-1 h-full bg-gray-900 rounded-full sound-bar-3 origin-bottom" />
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    aria-label="পরামর্শ কপি করুন"
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-full bg-[#F4F7F5] border border-emerald-900/10 text-gray-800 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-emerald-50 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <Icon name={copied ? 'Check' : 'Copy'} className="w-4 h-4 text-emerald-800" />
+                    <span className="hidden sm:inline">{copied ? 'কপি হয়েছে' : 'কপি'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {ttsError && (
+                <p role="alert" className="mx-4 mt-4 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5">
+                  {ttsError}
+                </p>
+              )}
+
+              <div className="p-4 sm:p-5 space-y-3">
+                {parsedSections.map((sec, idx) => (
+                  <div
+                    key={`${sec.title}-${idx}`}
+                    className={`rounded-2xl border p-4 space-y-1.5 ${getSectionStyle(idx)}`}
+                  >
+                    <h4 className="text-sm sm:text-base font-bold leading-snug">
+                      {sec.num ? `${sec.num}. ${sec.title}` : sec.title}
+                    </h4>
+                    {sec.body && (
+                      <p className="text-sm leading-relaxed whitespace-pre-line opacity-95">
+                        {sec.body}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 9. TAB 3: CONVERSATIONAL AI EXPERT CHAT (AI কৃষিবিদ চ্যাট)
+    // =========================================================================
+
+    function AiChatTab({ weather }) {
+      const [messages, setMessages] = useState(() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.AI_CHAT);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      });
+      const [draft, setDraft] = useState('');
+      const [attachedImage, setAttachedImage] = useState(null);
+      const [attachedPreview, setAttachedPreview] = useState('');
+      const [isSending, setIsSending] = useState(false);
+      const [chatError, setChatError] = useState('');
+
+      const listEndRef = useRef(null);
+      const inputRef = useRef(null);
+      const fileInputRef = useRef(null);
+
+      const { isSpeaking, speakingId, ttsError, speak, stop } = useBengaliTTS();
+
+      const handleVoiceTranscript = useCallback((spoken) => {
+        setDraft((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken));
+      }, []);
+
+      const { isListening, voiceError, toggleListening } = useBengaliVoiceInput(handleVoiceTranscript);
+
+      useEffect(() => {
+        try {
+          // Persist text history cleanly (without giant image blobs)
+          const compact = messages.slice(-30).map((m) => ({
+            id: m.id,
+            role: m.role,
+            text: m.text,
+            hasImage: Boolean(m.hasImage),
+            createdAt: m.createdAt,
+          }));
+          localStorage.setItem(STORAGE_KEYS.AI_CHAT, JSON.stringify(compact));
+        } catch {
+          // Ignore storage quota issues safely
+        }
+      }, [messages]);
+
+      useEffect(() => {
+        return () => {
+          if (attachedPreview) {
+            URL.revokeObjectURL(attachedPreview);
+          }
+        };
+      }, [attachedPreview]);
+
+      const clearAttachment = () => {
+        if (attachedPreview) {
+          URL.revokeObjectURL(attachedPreview);
+        }
+        setAttachedImage(null);
+        setAttachedPreview('');
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      };
+
+      const handleImageAttach = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          setChatError('অনুগ্রহ করে শুধুমাত্র ছবি ফাইল (JPG, PNG, WebP) নির্বাচন করুন।');
+          return;
+        }
+        if (attachedPreview) {
+          URL.revokeObjectURL(attachedPreview);
+        }
+        setAttachedImage(file);
+        setAttachedPreview(URL.createObjectURL(file));
+        setChatError('');
+      };
+
+      const sendPrompt = async (customText) => {
+        const textToSend = (typeof customText === 'string' ? customText : draft).trim();
+        const fileToSend = typeof customText === 'string' ? null : attachedImage;
+
+        if (!textToSend && !fileToSend) {
+          setChatError('অনুগ্রহ করে আপনার কৃষি প্রশ্ন লিখুন অথবা মাইকে বলুন।');
+          return;
+        }
+        if (isSending) return;
+
+        stop();
+        setChatError('');
+
+        const userMsg = {
+          id: `ai-u-${Date.now()}`,
+          role: 'user',
+          text: textToSend || 'সংযুক্ত ছবিটি বিশ্লেষণ করে পরামর্শ দিন।',
+          hasImage: Boolean(fileToSend),
+          createdAt: Date.now(),
+        };
+
+        const priorHistory = messages;
+        const nextWithUser = [...priorHistory, userMsg];
+        setMessages(nextWithUser);
+        if (typeof customText !== 'string') {
+          setDraft('');
+          clearAttachment();
+        }
+        setIsSending(true);
+
+        setTimeout(() => {
+          listEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 40);
+
+        try {
+          const text = await runConversationalAiChat({
+            history: priorHistory,
+            userText: userMsg.text,
+            imageFile: fileToSend,
+            weather,
+          });
+
+          const modelMsg = {
+            id: `ai-m-${Date.now()}`,
+            role: 'model',
+            text,
+            createdAt: Date.now(),
+          };
+          setMessages((prev) => [...prev, modelMsg]);
+          setTimeout(() => {
+            listEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 60);
+        } catch (err) {
+          setChatError(err?.message || GENERIC_AI_ERROR_MSG);
+        } finally {
+          setIsSending(false);
+        }
+      };
+
+      const handleClearChat = () => {
+        stop();
+        setMessages([]);
+        setChatError('');
+        clearAttachment();
+        localStorage.removeItem(STORAGE_KEYS.AI_CHAT);
+        inputRef.current?.focus();
+      };
+
+      return (
+        <div className="space-y-3.5 animate-fade-in">
+          {/* AI Chat Header Card */}
+          <section
+            aria-labelledby="ai-chat-heading"
+            className="rounded-3xl bg-white border border-emerald-900/10 p-4 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white flex items-center justify-center shrink-0">
+                <Icon name="MessageCircle" className="w-5 h-5 text-amber-300" />
+              </div>
+              <div className="min-w-0">
+                <h2 id="ai-chat-heading" className="text-base sm:text-lg font-bold tracking-tight text-gray-900 truncate">
+                  AI কৃষিবিদ চ্যাট
+                </h2>
+                <p className="text-xs text-gray-600 truncate">
+                  ছবি ছাড়াই সরাসরি কৃষি পরামর্শ নিন
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleClearChat}
+              disabled={messages.length === 0 && !isSending}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F4F7F5] border border-emerald-900/10 text-emerald-900 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-50 disabled:opacity-50 transition-all duration-200 active:scale-[0.98] shrink-0"
+            >
+              <Icon name="RotateCcw" className="w-4 h-4" />
+              <span>নতুন চ্যাট</span>
+            </button>
+          </section>
+
+          {/* Conversation Feed */}
+          <section
+            aria-label="AI কৃষিবিদ কথোপকথন"
+            className="rounded-3xl bg-white border border-emerald-900/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-4 space-y-3.5 min-h-[290px]"
+          >
+            {messages.length === 0 && !isSending && (
+              <div className="space-y-4 py-2">
+                <div className="text-center space-y-1.5 px-2">
+                  <p className="text-sm sm:text-base font-bold text-gray-900">
+                    আসসালামু আলাইকুম! আপনার বরজ বা ফসল নিয়ে যেকোনো প্রশ্ন করুন
+                  </p>
+                  <p className="text-xs sm:text-sm text-gray-600">
+                    ছবি ছাড়াই নিচের যেকোনো প্রশ্নে চাপ দিন অথবা নিজের মতো প্রশ্ন লিখুন বা মুখে বলুন।
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  {AI_CHAT_STARTERS.map((starter) => (
+                    <button
+                      key={starter}
+                      type="button"
+                      onClick={() => sendPrompt(starter)}
+                      className="min-h-[48px] w-full text-left rounded-2xl bg-[#F4F7F5] border border-emerald-900/10 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-950 hover:bg-emerald-50 hover:border-emerald-700/40 transition-all duration-200 active:scale-[0.98] flex items-center justify-between gap-2"
+                    >
+                      <span>{starter}</span>
+                      <Icon name="Send" className="w-4 h-4 text-emerald-800 shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {messages.map((msg) => {
+              const isUser = msg.role === 'user';
+              const isThisSpeaking = isSpeaking && speakingId === msg.id;
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}
+                >
+                  <article
+                    className={`max-w-[90%] sm:max-w-[84%] rounded-2xl px-4 py-3 space-y-2 ${
+                      isUser
+                        ? 'bg-emerald-800 text-white rounded-tr-sm'
+                        : 'bg-[#F4F7F5] border border-emerald-900/10 text-gray-900 rounded-tl-sm'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span
+                        className={`text-xs font-bold ${
+                          isUser ? 'text-emerald-100' : 'text-emerald-900'
+                        }`}
+                      >
+                        {isUser ? 'আপনি' : 'কৃষিবিদ AI'}
+                      </span>
+                      <span
+                        className={`text-[11px] ${
+                          isUser ? 'text-emerald-200' : 'text-gray-500'
+                        }`}
+                      >
+                        {formatBnTime(msg.createdAt)}
+                      </span>
+                    </div>
+
+                    {isUser && msg.hasImage && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-900 text-emerald-100 text-xs font-semibold">
+                        <Icon name="Camera" className="w-3.5 h-3.5" />
+                        <span>ছবি সংযুক্ত</span>
+                      </span>
+                    )}
+
+                    <p className="text-sm sm:text-base leading-relaxed whitespace-pre-line break-words">
+                      {msg.text}
+                    </p>
+
+                    {!isUser && (
+                      <div className="pt-1 flex items-center justify-end gap-2 border-t border-emerald-900/10">
+                        <button
+                          type="button"
+                          onClick={() => speak(msg.text, msg.id)}
+                          className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] ${
+                            isThisSpeaking
+                              ? 'bg-amber-500 text-gray-900'
+                              : 'bg-emerald-800 text-white hover:bg-emerald-900'
+                          }`}
+                        >
+                          <Icon name={isThisSpeaking ? 'Square' : 'Volume2'} className="w-3.5 h-3.5" />
+                          <span>{isThisSpeaking ? 'থামান' : 'শুনুন'}</span>
+                          {isThisSpeaking && (
+                            <span className="inline-flex items-end gap-0.5 h-3" aria-hidden="true">
+                              <span className="w-1 h-full bg-gray-900 rounded-full sound-bar-1 origin-bottom" />
+                              <span className="w-1 h-full bg-gray-900 rounded-full sound-bar-2 origin-bottom" />
+                              <span className="w-1 h-full bg-gray-900 rounded-full sound-bar-3 origin-bottom" />
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                </div>
+              );
+            })}
+
+            {isSending && (
+              <div className="flex justify-start animate-fade-in">
+                <div className="rounded-2xl rounded-tl-sm bg-[#F4F7F5] border border-emerald-900/10 px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-emerald-900">
+                  <Icon name="Loader2" className="w-4 h-4 animate-spin" />
+                  <span>কৃষিবিদ AI উত্তর লিখছে...</span>
+                </div>
+              </div>
+            )}
+
+            {ttsError && (
+              <p role="alert" className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5">
+                {ttsError}
+              </p>
+            )}
+
+            <div ref={listEndRef} />
+          </section>
+
+          {/* Sticky Conversational Input Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendPrompt();
+            }}
+            className="sticky bottom-20 z-20 rounded-3xl bg-white border border-emerald-900/15 shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-3 space-y-2 scroll-mb-28"
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageAttach}
+              aria-label="প্রশ্নের সাথে ঐচ্ছিক ছবি সংযুক্ত করুন"
+              className="sr-only"
+              id="aichat-image-input"
+            />
+
+            {attachedPreview && (
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#F4F7F5] border border-emerald-900/10 p-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <img
+                    src={attachedPreview}
+                    alt="সংযুক্ত ফসলের ছবি"
+                    width="44"
+                    height="44"
+                    className="w-11 h-11 rounded-xl object-cover shrink-0"
+                  />
+                  <span className="text-xs font-semibold text-gray-800 truncate">
+                    {attachedImage?.name || 'সংযুক্ত ছবি'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearAttachment}
+                  aria-label="সংযুক্ত ছবি সরান"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-white border border-rose-200 text-rose-800 flex items-center justify-center hover:bg-rose-50"
+                >
+                  <Icon name="X" className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            <label htmlFor="ai-chat-input" className="sr-only">
+              যেকোনো কৃষি প্রশ্ন লিখুন
+            </label>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="ঐচ্ছিক ছবি যুক্ত করুন"
+                className="min-h-[48px] min-w-[44px] px-2.5 rounded-full bg-[#F4F7F5] border border-emerald-900/10 text-emerald-900 flex items-center justify-center hover:bg-emerald-50 transition-all duration-200 active:scale-[0.98] shrink-0"
+              >
+                <Icon name="ImagePlus" className="w-5 h-5" />
+              </button>
+
+              <input
+                ref={inputRef}
+                id="ai-chat-input"
+                type="text"
+                maxLength="600"
+                value={draft}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  if (chatError) setChatError('');
+                }}
+                placeholder="যেকোনো কৃষি প্রশ্ন লিখুন..."
+                className="flex-1 min-w-0 min-h-[48px] rounded-full bg-[#F4F7F5] border border-emerald-900/10 px-4 py-2 text-sm sm:text-base text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-emerald-700"
+              />
+
+              <button
+                type="button"
+                onClick={toggleListening}
+                aria-pressed={isListening}
+                aria-label={isListening ? 'ভয়েস রেকর্ডিং বন্ধ করুন' : 'বাংলায় কথা বলে প্রশ্ন লিখুন'}
+                className={`min-h-[48px] min-w-[44px] px-2.5 rounded-full flex items-center justify-center transition-all duration-200 active:scale-[0.98] shrink-0 ${
+                  isListening
+                    ? 'bg-rose-700 text-white animate-pulse'
+                    : 'bg-emerald-50 border border-emerald-900/10 text-emerald-900 hover:bg-emerald-100'
+                }`}
+              >
+                <Icon name={isListening ? 'MicOff' : 'Mic'} className="w-5 h-5" />
+              </button>
+
+              <button
+                type="submit"
+                disabled={isSending}
+                aria-label="প্রশ্ন পাঠান"
+                className="w-12 h-12 rounded-full bg-emerald-800 text-white flex items-center justify-center hover:bg-emerald-900 disabled:opacity-60 transition-all duration-200 active:scale-[0.98] shrink-0"
+              >
+                <Icon name={isSending ? 'Loader2' : 'Send'} className={`w-5 h-5 ${isSending ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+
+            {voiceError && (
+              <p role="alert" className="text-xs text-rose-900 bg-rose-50 border border-rose-200 rounded-2xl px-3 py-2">
+                {voiceError}
+              </p>
+            )}
+
+            {chatError && (
+              <p role="alert" className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-2xl px-3 py-2">
+                {chatError}
+              </p>
+            )}
+          </form>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 10. TAB 4: MODERN MESSENGER-STYLE LIVE TEMP CHAT (কৃষক আড্ডা)
+    // =========================================================================
+
+    function CommunityChatTab({
+      farmerName,
+      farmerArea,
+      onChangeFarmerName,
+      onChangeFarmerArea,
+      detectedLocationLabel,
+    }) {
+      const [roomId, setRoomId] = useState('betel');
+      const [messages, setMessages] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [loadError, setLoadError] = useState('');
+      const [draft, setDraft] = useState('');
+      const [replyTarget, setReplyTarget] = useState(null);
+      const [sendError, setSendError] = useState('');
+      const [sending, setSending] = useState(false);
+      const [profileExpanded, setProfileExpanded] = useState(() => !(farmerName.trim() && farmerArea.trim()));
+
+      const listEndRef = useRef(null);
+      const composerRef = useRef(null);
+      const chatInputRef = useRef(null);
+      const nameInputRef = useRef(null);
+
+      const loadMessages = useCallback(async () => {
+        setLoading(true);
+        setLoadError('');
+        try {
+          const rows = await fetchTempMessages(roomId);
+          setMessages(rows);
+        } catch {
+          setLoadError('আড্ডার বার্তা লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
+        } finally {
+          setLoading(false);
+        }
+      }, [roomId]);
+
+      useEffect(() => {
+        setLoading(true);
+        setLoadError('');
+
+        const unsubscribe = subscribeTempMessages(
+          roomId,
+          (rows) => {
+            setMessages(rows);
+            setLoading(false);
+          },
+          () => {
+            setLoadError('আড্ডার লাইভ বার্তা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+            setLoading(false);
+          }
+        );
+
+        if (unsubscribe) {
+          return () => {
+            try { unsubscribe(); } catch {}
+          };
+        }
+
+        loadMessages();
+        const timer = setInterval(loadMessages, 60000);
+        return () => clearInterval(timer);
+      }, [roomId, loadMessages]);
+
+      const handleSend = async (e) => {
+        e.preventDefault();
+        setSendError('');
+        if (!farmerName.trim() || !farmerArea.trim()) {
+          setProfileExpanded(true);
+          setSendError('বার্তা পাঠাতে উপরে আপনার নাম ও এলাকা/জেলা লিখুন।');
+          setTimeout(() => nameInputRef.current?.focus(), 40);
+          return;
+        }
+        setSending(true);
+        try {
+          await sendTempMessage({
+            roomId,
+            senderName: farmerName.trim(),
+            district: farmerArea.trim(),
+            text: draft,
+            replyTo: replyTarget,
+          });
+          setDraft('');
+          setReplyTarget(null);
+          setProfileExpanded(false);
+          await loadMessages();
+          setTimeout(() => {
+            listEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 60);
+        } catch (err) {
+          setSendError(err?.message || 'বার্তা পাঠানো যায়নি।');
+        } finally {
+          setSending(false);
+        }
+      };
+
+      const handleReply = (msg) => {
+        const cleanBody = String(msg.text || '').replace(/\s+/g, ' ').trim();
+        const snippet = cleanBody.length > 90 ? `${cleanBody.slice(0, 90)}...` : cleanBody;
+        const nextMention = `@${msg.senderName} `;
+
+        setDraft((prev) => {
+          let base = prev;
+          if (replyTarget) {
+            const oldMention = `@${replyTarget.senderName} `;
+            if (base.startsWith(oldMention)) {
+              base = base.slice(oldMention.length);
+            }
+          }
+          return base.startsWith(nextMention) ? base : `${nextMention}${base}`;
+        });
+
+        setReplyTarget({
+          id: msg.id,
+          senderName: msg.senderName,
+          district: msg.district,
+          snippet,
+        });
+        setSendError('');
+
+        setTimeout(() => {
+          composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          chatInputRef.current?.focus();
+        }, 40);
+      };
+
+      const handleCancelReply = () => {
+        if (replyTarget) {
+          const oldMention = `@${replyTarget.senderName} `;
+          setDraft((prev) => (prev === oldMention || prev === oldMention.trim() ? '' : prev));
+        }
+        setReplyTarget(null);
+      };
+
+      return (
+        <div className="space-y-3.5 animate-fade-in">
+          {/* Segmented Pill Tab Switcher */}
+          <div
+            role="tablist"
+            aria-label="আড্ডার কক্ষ নির্বাচন"
+            className="grid grid-cols-2 gap-1.5 bg-emerald-950/5 p-1.5 rounded-2xl border border-emerald-900/10"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roomId === 'betel'}
+              onClick={() => {
+                setRoomId('betel');
+                setReplyTarget(null);
+                setSendError('');
+              }}
+              className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.98] ${
+                roomId === 'betel'
+                  ? 'bg-white text-emerald-900 shadow-sm'
+                  : 'text-gray-700 hover:text-emerald-900'
+              }`}
+            >
+              🌿 পান চাষি আড্ডা
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roomId === 'general'}
+              onClick={() => {
+                setRoomId('general');
+                setReplyTarget(null);
+                setSendError('');
+              }}
+              className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.98] ${
+                roomId === 'general'
+                  ? 'bg-white text-emerald-900 shadow-sm'
+                  : 'text-gray-700 hover:text-emerald-900'
+              }`}
+            >
+              🌾 সাধারণ কৃষি আড্ডা
+            </button>
+          </div>
+
+          {/* 24h Temporary Notice Pill */}
+          <div
+            role="note"
+            className="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 font-medium flex items-center gap-2.5"
+          >
+            <Icon name="Clock" className="w-4 h-4 text-amber-800 shrink-0" />
+            <p className="leading-snug">
+              অস্থায়ী ওপেন চ্যাট: প্রতিটি মেসেজ ২৪ ঘণ্টা পর স্বয়ংক্রিয়ভাবে মুছে যাবে।
+            </p>
+          </div>
+
+          {/* Collapsible Compact User Profile Strip */}
+          <section aria-label="আপনার নাম ও এলাকার তথ্য" className="rounded-2xl bg-white border border-emerald-900/10 p-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                  <Icon name="User" className="w-4 h-4" />
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                  {farmerName.trim() || 'নাম সেট করুন'} • {farmerArea.trim() || 'এলাকা লিখুন'}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-expanded={profileExpanded}
+                onClick={() => setProfileExpanded((v) => !v)}
+                className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[#F4F7F5] border border-emerald-900/10 text-emerald-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-emerald-50 transition-all duration-200 active:scale-[0.98] shrink-0"
+              >
+                <span>{profileExpanded ? 'বন্ধ করুন' : 'পরিবর্তন'}</span>
+                <Icon name={profileExpanded ? 'ChevronUp' : 'ChevronDown'} className="w-4 h-4" />
+              </button>
+            </div>
+
+            {profileExpanded && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-emerald-900/10 animate-fade-in">
+                <div>
+                  <label htmlFor="chat-farmer-name" className="block text-xs font-bold text-gray-800 mb-1">
+                    আপনার নাম
+                  </label>
+                  <input
+                    ref={nameInputRef}
+                    id="chat-farmer-name"
+                    type="text"
+                    maxLength="60"
+                    value={farmerName}
+                    onChange={(e) => {
+                      onChangeFarmerName(e.target.value);
+                      if (sendError) setSendError('');
+                    }}
+                    placeholder="আপনার নাম লিখুন"
+                    className="w-full min-h-[44px] rounded-2xl border border-emerald-900/15 bg-[#F4F7F5]/60 px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-emerald-700"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label htmlFor="chat-farmer-area" className="block text-xs font-bold text-gray-800">
+                      এলাকা / জেলা
+                    </label>
+                    {detectedLocationLabel && !farmerArea.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => onChangeFarmerArea(detectedLocationLabel)}
+                        className="text-xs font-bold text-emerald-800 underline hover:text-emerald-900"
+                      >
+                        GPS এলাকা বসান
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="chat-farmer-area"
+                    type="text"
+                    maxLength="60"
+                    value={farmerArea}
+                    onChange={(e) => {
+                      onChangeFarmerArea(e.target.value);
+                      if (sendError) setSendError('');
+                    }}
+                    placeholder="আপনার উপজেলা বা জেলার নাম লিখুন"
+                    className="w-full min-h-[44px] rounded-2xl border border-emerald-900/15 bg-[#F4F7F5]/60 px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-emerald-700"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Message Feed */}
+          <section
+            aria-label={roomId === 'betel' ? 'পান চাষি আড্ডার বার্তা তালিকা' : 'সাধারণ কৃষি আড্ডার বার্তা তালিকা'}
+            className="rounded-3xl bg-white border border-emerald-900/10 p-4 space-y-3 min-h-[260px]"
+          >
+            {loading && (
+              <div className="py-12 text-center text-sm text-gray-700 space-y-2">
+                <Icon name="Loader2" className="w-6 h-6 animate-spin text-emerald-800 mx-auto" />
+                <p>আড্ডার সাম্প্রতিক বার্তা লোড হচ্ছে...</p>
+              </div>
+            )}
+
+            {!loading && loadError && (
+              <div role="alert" className="py-8 text-center space-y-3">
+                <p className="text-sm text-rose-800 font-semibold">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={loadMessages}
+                  className="min-h-[44px] px-4 py-2 rounded-2xl bg-emerald-800 text-white text-sm font-bold"
+                >
+                  আবার চেষ্টা করুন
+                </button>
+              </div>
+            )}
+
+            {!loading && !loadError && messages.length === 0 && (
+              <div className="py-12 px-3 text-center text-sm sm:text-base text-gray-700 space-y-2">
+                <div className="mx-auto w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
+                  <Icon name="MessageSquare" className="w-6 h-6" />
+                </div>
+                <p className="font-semibold text-gray-900 leading-relaxed max-w-md mx-auto">
+                  💬 এখনো কোনো বার্তা নেই। আপনার এলাকার ফসলের অবস্থা বা বাজারদর জানিয়ে প্রথম বার্তাটি লিখুন!
+                </p>
+              </div>
+            )}
+
+            {!loading && !loadError && messages.map((msg) => (
+              <article
+                key={msg.id}
+                className="rounded-2xl border border-emerald-900/10 bg-[#F4F7F5]/75 p-3.5 space-y-2 animate-fade-in"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="font-bold text-sm text-gray-900 break-words">
+                      {msg.senderName}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">
+                      {msg.district}
+                    </span>
+                  </div>
+                  <span className="text-xs text-gray-600 font-medium">
+                    {formatBnTime(msg.createdAt)}
+                  </span>
+                </div>
+
+                {msg.replyTo && (
+                  <div className="border-l-4 border-emerald-700 bg-white rounded-r-xl px-3 py-2 text-xs sm:text-sm text-emerald-950 break-words">
+                    <span className="font-bold">↩️ {msg.replyTo.senderName}</span>
+                    <span className="mx-1">•</span>
+                    <span className="text-gray-700">{msg.replyTo.snippet}</span>
+                  </div>
+                )}
+
+                <p className="text-sm sm:text-base text-gray-900 leading-relaxed break-words">
+                  {msg.text}
+                </p>
+
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-emerald-900/10">
+                  <span className="inline-flex items-center gap-1 text-xs text-amber-900 font-semibold">
+                    <Icon name="Clock" className="w-3.5 h-3.5" />
+                    <span>{formatRemainingHoursBn(msg.expiresAt)}</span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => handleReply(msg)}
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-white text-emerald-900 border border-emerald-900/15 hover:bg-emerald-50 transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <span aria-hidden="true">↩️</span>
+                    <span>রিপ্লাই</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+            <div ref={listEndRef} />
+          </section>
+
+          {/* Sticky Floating Chat Input Bar */}
+          <form
+            ref={composerRef}
+            onSubmit={handleSend}
+            className="sticky bottom-20 z-20 rounded-3xl bg-white border border-emerald-900/15 shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-3 space-y-2 scroll-mb-28"
+          >
+            {replyTarget && (
+              <div
+                role="status"
+                className="rounded-2xl bg-emerald-50 border border-emerald-300 px-3 py-2 flex items-center justify-between gap-2"
+              >
+                <p className="text-xs sm:text-sm text-emerald-950 leading-snug break-words min-w-0">
+                  <span className="font-bold">
+                    ↩️ {replyTarget.senderName} ({replyTarget.district})-কে রিপ্লাই দিচ্ছেন:
+                  </span>{' '}
+                  <span>"{replyTarget.snippet}"</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCancelReply}
+                  aria-label="রিপ্লাই বাতিল করুন"
+                  className="min-h-[44px] min-w-[44px] rounded-full bg-white border border-emerald-300 text-emerald-900 flex items-center justify-center hover:bg-emerald-100 shrink-0 font-bold transition-all duration-200 active:scale-[0.98]"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            <label htmlFor="community-chat-input" className="sr-only">
+              বাজারদর, আবহাওয়া বা চাষের খবর লিখুন
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                ref={chatInputRef}
+                id="community-chat-input"
+                type="text"
+                maxLength="400"
+                value={draft}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  if (sendError) setSendError('');
+                }}
+                placeholder="বাজারদর বা এলাকার খবর লিখুন..."
+                className="flex-1 min-w-0 min-h-[48px] rounded-full bg-[#F4F7F5] border border-emerald-900/10 px-4 py-2 text-sm sm:text-base text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-emerald-700"
+              />
+              <button
+                type="submit"
+                disabled={sending}
+                aria-label="বার্তা পাঠান"
+                className="w-12 h-12 rounded-full bg-emerald-800 text-white flex items-center justify-center hover:bg-emerald-900 transition-all duration-200 active:scale-[0.98] shrink-0"
+              >
+                <Icon name={sending ? 'Loader2' : 'Send'} className={`w-5 h-5 ${sending ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+
+            {sendError && (
+              <p role="alert" className="text-xs sm:text-sm text-rose-900 bg-rose-50 border border-rose-200 rounded-2xl px-3 py-2">
+                {sendError}
+              </p>
+            )}
+          </form>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 11. ROOT APPLICATION SHELL
+    // =========================================================================
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('betel');
+      const [farmerName, setFarmerName] = useState(() => localStorage.getItem(STORAGE_KEYS.FARMER_NAME) || '');
+      const [farmerArea, setFarmerArea] = useState(() => localStorage.getItem(STORAGE_KEYS.FARMER_AREA) || '');
+
+      const [weatherState, setWeatherState] = useState({
+        status: 'loading',
+        data: null,
+        error: '',
+      });
+
+      // Startup: 1) Saved localStorage location FIRST -> 2) GPS (4s) -> 3) ipwho.is fallback
+      const loadInitialWeather = useCallback(async () => {
+        setWeatherState((prev) => ({
+          ...prev,
+          status: 'loading',
+          error: '',
+        }));
+
+        const savedLoc = getSavedWeatherLocation();
+        if (savedLoc) {
+          try {
+            const advice = await fetchOpenMeteoForecast(
+              savedLoc.lat,
+              savedLoc.lon,
+              savedLoc.name,
+              savedLoc.source || 'manual',
+              true
+            );
+            setWeatherState({
+              status: 'ready',
+              data: advice,
+              error: '',
+            });
+            return;
+          } catch {
+            setWeatherState({
+              status: 'error',
+              data: null,
+              error: 'সংরক্ষিত এলাকার বৃষ্টির তথ্য আপডেট করা যায়নি। আবার চেষ্টা করুন।',
+            });
+            return;
+          }
+        }
+
+        const runIpFallback = async () => {
+          try {
+            const advice = await fetchWeatherViaIpFallback();
+            setWeatherState({
+              status: 'ready',
+              data: advice,
+              error: '',
+            });
+          } catch {
+            setWeatherState({
+              status: 'error',
+              data: null,
+              error: 'অবস্থান স্বয়ংক্রিয়ভাবে পাওয়া যায়নি। পাশের "এলাকা খুঁজুন" বাটনে আপনার উপজেলা বা জেলার নাম লিখুন।',
+            });
+          }
+        };
+
+        if (!('geolocation' in navigator)) {
+          await runIpFallback();
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              const { latitude, longitude } = pos.coords;
+              const advice = await fetchLiveGpsWeather(latitude, longitude);
+              saveWeatherLocation({
+                name: advice.locationLabel,
+                lat: advice.lat,
+                lon: advice.lon,
+                source: 'gps',
+              });
+              setWeatherState({
+                status: 'ready',
+                data: advice,
+                error: '',
+              });
+            } catch {
+              await runIpFallback();
+            }
+          },
+          () => {
+            runIpFallback();
+          },
+          { enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }
+        );
+      }, []);
+
+      // Refresh button: ONLY re-fetches Open-Meteo for the currently displayed location (never resets to IP!)
+      const handleRefreshCurrentWeather = useCallback(async () => {
+        const current = weatherState.data;
+        const saved = getSavedWeatherLocation();
+        const target = current && typeof current.lat === 'number' && typeof current.lon === 'number'
+          ? {
+              lat: current.lat,
+              lon: current.lon,
+              name: current.locationLabel,
+              source: current.sourceMode || 'manual',
+              hasPlaceName: current.hasPlaceName,
+            }
+          : saved
+          ? {
+              lat: saved.lat,
+              lon: saved.lon,
+              name: saved.name,
+              source: saved.source || 'manual',
+              hasPlaceName: true,
+            }
+          : null;
+
+        if (!target) {
+          await loadInitialWeather();
+          return;
+        }
+
+        setWeatherState((prev) => ({
+          ...prev,
+          status: 'loading',
+          error: '',
+        }));
+
+        try {
+          const advice = await fetchOpenMeteoForecast(
+            target.lat,
+            target.lon,
+            target.name,
+            target.source,
+            target.hasPlaceName
+          );
+          setWeatherState({
+            status: 'ready',
+            data: advice,
+            error: '',
+          });
+        } catch {
+          setWeatherState({
+            status: 'error',
+            data: current || null,
+            error: 'বৃষ্টির সর্বশেষ তথ্য আনা যায়নি। কিছুক্ষণ পর আবার রিফ্রেশ করুন।',
+          });
+        }
+      }, [weatherState.data, loadInitialWeather]);
+
+      // Layer 3 (Any-Location Search): searches & saves to localStorage
+      const handleSearchWeather = useCallback(async (placeQuery) => {
+        const advice = await searchWeatherByLocationName(placeQuery);
+        saveWeatherLocation({
+          name: advice.locationLabel,
+          lat: advice.lat,
+          lon: advice.lon,
+          source: 'manual',
+        });
+        setWeatherState({
+          status: 'ready',
+          data: advice,
+          error: '',
+        });
+      }, []);
+
+      // Explicit GPS detection button inside Search drawer
+      const handleUseGpsLocation = useCallback(() => {
+        return new Promise((resolve, reject) => {
+          if (!('geolocation' in navigator)) {
+            reject(new Error('আপনার ব্রাউজার বা অ্যাপে GPS সুবিধা সমর্থিত নয়। নিচের বক্সে এলাকার নাম লিখে খুঁজুন।'));
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              try {
+                const { latitude, longitude } = pos.coords;
+                const advice = await fetchLiveGpsWeather(latitude, longitude);
+                saveWeatherLocation({
+                  name: advice.locationLabel,
+                  lat: advice.lat,
+                  lon: advice.lon,
+                  source: 'gps',
+                });
+                setWeatherState({
+                  status: 'ready',
+                  data: advice,
+                  error: '',
+                });
+                resolve(advice);
+              } catch {
+                reject(new Error('GPS অবস্থান থেকে আবহাওয়ার তথ্য আনা যায়নি।'));
+              }
+            },
+            (err) => {
+              const msg = err?.code === 1
+                ? 'লোকেশন অনুমতি বন্ধ রয়েছে। নিচের বক্সে আপনার এলাকার নাম লিখে খুঁজুন।'
+                : 'ফোনের GPS সংকেত পাওয়া যায়নি। নিচের বক্সে আপনার এলাকার নাম লিখে খুঁজুন।';
+              reject(new Error(msg));
+            },
+            { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+          );
+        });
+      }, []);
+
+      useEffect(() => {
+        loadInitialWeather();
+      }, [loadInitialWeather]);
+
+      const handleFarmerNameChange = (val) => {
+        setFarmerName(val);
+        localStorage.setItem(STORAGE_KEYS.FARMER_NAME, val);
+      };
+
+      const handleFarmerAreaChange = (val) => {
+        setFarmerArea(val);
+        localStorage.setItem(STORAGE_KEYS.FARMER_AREA, val);
+      };
+
+      const tabs = [
+        { id: 'betel', label: 'পানের বরজ', icon: 'Sprout' },
+        { id: 'general', label: 'অন্যান্য ফসল', icon: 'Wheat' },
+        { id: 'aichat', label: 'AI চ্যাট', icon: 'MessageCircle' },
+        { id: 'chat', label: 'কৃষক আড্ডা', icon: 'Users' },
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col bg-[#F4F7F5]">
+          {/* Sticky Glassmorphic Header (Glass surface 1 of 2) */}
+          <header className="sticky top-0 z-30 bg-emerald-950/95 backdrop-blur-md text-white border-b border-emerald-900">
+            <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-900 border border-emerald-700/60 flex items-center justify-center shrink-0">
+                  <Icon name="Leaf" className="w-5 h-5 text-amber-300" />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight leading-tight truncate text-white">
+                    কৃষি বন্ধু AI
+                  </h1>
+                  <p className="text-xs text-emerald-200 truncate">
+                    স্মার্ট কৃষি ও পানের বরজ সহায়িকা
+                  </p>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Area */}
+          <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-28 space-y-4">
+            {/* Compact Floating Live Rain Card (Persisted Location + 3-Layer Weather) */}
+            <RainStatusCard
+              weatherState={weatherState}
+              onRefreshCurrent={handleRefreshCurrentWeather}
+              onSearchLocation={handleSearchWeather}
+              onUseGpsLocation={handleUseGpsLocation}
+            />
+
+            {activeTab === 'betel' && (
+              <DiagnosisWorkspace
+                key="betel"
+                mode="betel"
+                weather={weatherState.data}
+              />
+            )}
+
+            {activeTab === 'general' && (
+              <DiagnosisWorkspace
+                key="general"
+                mode="general"
+                weather={weatherState.data}
+              />
+            )}
+
+            {activeTab === 'aichat' && (
+              <AiChatTab
+                weather={weatherState.data}
+              />
+            )}
+
+            {activeTab === 'chat' && (
+              <CommunityChatTab
+                farmerName={farmerName}
+                farmerArea={farmerArea}
+                onChangeFarmerName={handleFarmerNameChange}
+                onChangeFarmerArea={handleFarmerAreaChange}
+                detectedLocationLabel={weatherState.data?.hasPlaceName ? weatherState.data.locationLabel : ''}
+              />
+            )}
+          </main>
+
+          {/* Floating Glassmorphic Bottom Navigation Bar (Glass surface 2 of 2) */}
+          <nav
+            aria-label="প্রধান নেভিগেশন"
+            className="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-lg border-t border-gray-100 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+          >
+            <div className="max-w-2xl mx-auto grid grid-cols-4 px-1.5 py-1.5 gap-1">
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setActiveTab(tab.id)}
+                    className="min-h-[56px] px-1 py-1 flex flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-200 active:scale-[0.98]"
+                  >
+                    <span
+                      className={`px-3 py-1 rounded-full inline-flex items-center justify-center transition-colors ${
+                        isActive ? 'bg-emerald-100 text-emerald-800' : 'text-gray-600'
+                      }`}
+                    >
+                      <Icon name={tab.icon} className="w-5 h-5" />
+                    </span>
+                    <span
+                      className={`text-[11px] sm:text-xs truncate max-w-full ${
+                        isActive ? 'font-bold text-emerald-900' : 'font-medium text-gray-700'
+                      }`}
+                    >
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
 </html>
